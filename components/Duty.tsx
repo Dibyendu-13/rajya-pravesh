@@ -53,11 +53,11 @@ export default function Duty() {
   if (!cur) return <p>Files aa rahi hain…</p>;
   const st = STATES[cur.state];
   return <div className="duty">
-    <div className="lead"><div><h1>Border duty: {st.name}</h1><p>{cur.practice ? "Abhi koi asli file nahi hai. Tab tak practice karo." : cur.state === home ? "Tumhari state, tumhara faisla." : "Aaj deputation pe ho. Yahan ke local ban ke socho."}</p></div>
+    <div className="lead"><div><h1>Border duty: {st.name}</h1><p>{cur.practice ? "Abhi koi asli file nahi hai. Tab tak practice karo." : cur.state === home ? "Tumhara rajya, tumhara faisla." : "Aaj deputation pe ho. Yahan ke local ban ke socho."}</p></div>
       <div className="dots" role="img" aria-label={`Agle token ke liye ${filled} of 5 files`}><span>Agla token</span>{[0, 1, 2, 3, 4].map(i => <i key={i} className={i < filled ? "f" : ""} />)}</div></div>
     <div className="file"><div className="sheet"><StateArt id={cur.state} variant="file" /><p className="small">{cur.practice && <b>Practice file. </b>}{cur.from_state ? `${STATES[cur.from_state].name} se aaya hai.` : "Ek musafir aaya hai."} Sawaal: {cur.question}</p><p className="plea">{cur.body}</p>
       <div className="pad" aria-live="polite">{done ? <><Stamp key={cur.id} yes={done.yes} seed={Math.abs(cur.id)}>{STAMPS[done.yes ? "yes" : "no"][done.s]}</Stamp><p className="said">{done.note}</p></> : <p className="small">Stamp uthao. Keyboard pe 1 se 6 bhi chalega.</p>}</div></div></div>
     <div className="stampset">{CHOICES.map((c, i) => <button key={i} className={c.yes ? "" : "r"} disabled={!!done} onClick={() => judge(i)}>{STAMPS[c.yes ? "yes" : "no"][c.s]}</button>)}</div>
-    <div className="row"><span><button className="link" onClick={() => askHome(load)}>Home state badlo ({STATES[home].name})</button>{!cur.practice && !done && <button className="link gap" onClick={report}>Report karo</button>}</span>{done && <button className="btn" ref={next} onClick={advance}>Agli file</button>}</div>
+    <div className="row"><span><button className="link" onClick={() => askHome(load)}>Apna rajya badlo ({STATES[home].name})</button>{!cur.practice && !done && <button className="link gap" onClick={report}>Report karo</button>}</span>{done && <button className="btn" ref={next} onClick={advance}>Agli file</button>}</div>
   </div>;
 }

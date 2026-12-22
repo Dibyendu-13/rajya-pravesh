@@ -12,7 +12,7 @@ Write a one-line plea to enter any state. Ten strangers approve you and you get 
 ![Supabase](https://img.shields.io/badge/Supabase-1e5a4d?logo=supabase)
 ![PostgreSQL](https://img.shields.io/badge/PostgreSQL-5a2ca0?logo=postgresql&logoColor=white)
 
-<img src="docs/images/map.png" alt="Home screen: a plea travels across the map from Karnataka to Assam while the ticker and feed report it" width="860">
+<img src="docs/images/map.png" alt="Home screen: the daily rivalry on the left, the map of India in the middle, and your files, a state preview and live news on the right" width="860">
 
 </div>
 

@@ -61,7 +61,7 @@ export default function App() {
 function HomeDialog({ current, close, saved }: { current: string; close: () => void; saved: () => Promise<void> }) {
   const [v, setV] = useState(current), [err, setErr] = useState(""), [busy, setBusy] = useState(false);
   return <Dialog onClose={close}><form onSubmit={async e => { e.preventDefault(); setBusy(true); try { await api("profile", { home: v }); await saved(); } catch (x) { setErr((x as Error).message); setBusy(false); } }}>
-    <h2>Tumhari home state kaunsi hai?</h2><p>Border duty pe tumhe pehle isi state ki files milengi.</p><label className="small" htmlFor="hs">Home state</label>
-    <StatePicker id="hs" value={v} onChange={setV} placeholder="Naam ya sheher likho" />{err && <p className="err" role="alert">{err}</p>}
+    <h2>Tumhara apna rajya kaunsa hai?</h2><p>Border duty pe tumhe pehle isi rajya ki files milengi.</p><label className="small" htmlFor="hs">Apna rajya</label>
+    <StatePicker id="hs" value={v} onChange={setV} placeholder="Apna rajya chuno" />{err && <p className="err" role="alert">{err}</p>}
     <div className="acts" style={{ marginTop: 16 }}><button className="btn" disabled={busy || !v}>Pakka karo</button><button type="button" className="btn alt" onClick={close}>Abhi nahi</button></div></form></Dialog>;
 }

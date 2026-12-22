@@ -15,7 +15,7 @@ function Seal({ id, gold, at }: { id: string; gold: boolean; at: string }) {
 function titles(me: Me, denied: number): [string, string][] {
   const n = Object.keys(me.stamps).length, { yes_given: y, no_given: x } = me.player, j = y + x, o: [string, string][] = [];
   if (n >= IDS.length) o.push(["Bharat Bhraman Complete", "Saare 36 stamps"]);
-  if (n >= 10) o.push(["Rishta Material", "10 states ne pasand kiya"]); else if (n) o.push(["Naya Musafir", "Pehla stamp lag gaya"]);
+  if (n >= 10) o.push(["Rishta Material", "10 rajyon ne pasand kiya"]); else if (n) o.push(["Naya Musafir", "Pehla stamp lag gaya"]);
   if (denied >= 10) o.push(["Most Rejected Indian", `${denied} deportations`]); else if (denied >= 3) o.push(["Border ka Regular", `${denied} deportations`]);
   if (Object.values(me.stamps).some(s => s.gold)) o.push(["Dushman ka Dost", "3 deport ke baad approval"]);
   if (j >= 10) o.push(x / j >= .65 ? ["Sarkari Babu", `${Math.round(x / j * 100)}% files reject ki`] : y / j >= .65 ? ["Mehmaan Nawaaz", `${Math.round(y / j * 100)}% files approve ki`] : ["Taraazu", "Na zyada sakht, na zyada naram"]);

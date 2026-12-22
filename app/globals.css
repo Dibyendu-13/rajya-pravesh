@@ -44,8 +44,7 @@ footer{background:var(--dado);color:#dcebe2;border-top:6px solid #7a3b26;padding
 .mapbox .st:hover{opacity:.78}
 .mapbox .on{stroke:var(--ink);stroke-width:3;paint-order:stroke}
 .mapbox .got{fill:var(--stamp)!important}
-.mapbox .war{animation:war 1.3s steps(2) infinite}
-@keyframes war{50%{opacity:.6}}
+.mapbox .war:not(.on){stroke:#a26a00;stroke-width:2;paint-order:stroke}
 .key{display:flex;flex-wrap:wrap;gap:4px 18px;font-size:15px;margin-top:6px}
 .key span::before{content:"";display:inline-block;width:13px;height:13px;margin-right:6px;background:var(--c);vertical-align:-1px}
 .tip{position:absolute;display:flex;align-items:center;gap:8px;width:max-content;max-width: min(196px,100%);pointer-events:none;background:var(--ink);color:#fff;padding:5px 8px;border-radius:3px;font-size:14px;line-height:1.2;transform:translate(-50%,calc(-100% - 8px));z-index:3}

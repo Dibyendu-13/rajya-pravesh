@@ -60,5 +60,5 @@ export async function drawCard(cv: HTMLCanvasElement, f: Plea) {
   c.font = "128px 'Rozha One'"; const bw = c.measureText(big).width / 2 + 46; c.lineWidth = 12; c.strokeRect(-bw, -108, bw * 2, 176); c.lineWidth = 4; c.strokeRect(-bw - 16, -124, bw * 2 + 32, 208); c.fillText(big, 0, 26); c.restore();
   c.textAlign = "center"; c.fillStyle = "#1b2433"; c.font = "600 36px 'Baloo 2'"; let ry = 1130;
   for (const l of wrap(c, won ? `${f.yes} haan, ${f.no} naa` : `${f.yes} haan, ${f.no} naa. Wajah: ${st.out}`, 800).slice(0, 2)) { c.fillText(l, W / 2, ry); ry += 40; }
-  c.fillStyle = "#dcebe2"; c.font = "600 42px 'Baloo 2'"; c.fillText("Tumhe kaunsi state andar aane degi?", W / 2, 1284);
+  c.fillStyle = "#dcebe2"; c.font = "600 42px 'Baloo 2'"; c.fillText("Tum kaunse rajya mein jaaoge?", W / 2, 1284);
 }

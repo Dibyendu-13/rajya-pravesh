@@ -11,7 +11,7 @@ export const GET = route(async req => {
 
 export const POST = route(async req => {
   const p = await playerId(req), { state, body, hot } = await readBody(req);
-  if (!isState(state)) throw new Refused("List se state chuno.");
+  if (!isState(state)) throw new Refused("List se rajya chuno.");
   const text = typeof body === "string" ? body.normalize("NFC").replace(/\s+/g, " ").trim() : "";
   if (!norm(text).trim()) throw new Refused("File khaali hai. Ek wajah toh likho.");
   if ([...text].length > 100) throw new Refused("100 letters se zyada nahi.");

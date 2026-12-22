@@ -13,8 +13,8 @@ export class Refused extends Error { constructor(message: string, readonly statu
 // What the player reads when the database refuses an action.
 const REASONS: Record<string, string> = {
   no_tokens: "Token khatam. 5 files pe border duty karo, ek token milega.",
-  already_open: "Is state mein tumhari ek file pehle se chal rahi hai.",
-  no_home_state: "Pehle apni home state chuno.",
+  already_open: "Is rajya mein tumhari ek file pehle se chal rahi hai.",
+  no_home_state: "Pehle apna rajya chuno.",
   closed: "Is file ka faisla ho chuka hai.",
   own_plea: "Apni hi file pe stamp nahi laga sakte.",
   already_voted: "Is file pe tum stamp laga chuke ho.",

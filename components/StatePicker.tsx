@@ -46,11 +46,11 @@ export default function StatePicker({ id, value, onChange, placeholder }: { id: 
       onFocus={show} onClick={show} onBlur={hide} onKeyDown={keys} onChange={e => { setOpen(true); setText(e.target.value); setAt(0); }} />
     <svg className="arrow" viewBox="0 0 12 8" aria-hidden="true"><path d="M1 1l5 5 5-5" fill="none" stroke="currentColor" strokeWidth="2.2" /></svg>
     {open && <div className="drop" onMouseDown={e => e.preventDefault()}>
-      <ul id={`${id}-list`} ref={list} role="listbox" aria-label="States">
+      <ul id={`${id}-list`} ref={list} role="listbox" aria-label="Rajya">
         {found.map((f, i) => <li key={f.id} id={`${id}-${f.id}`} role="option" aria-selected={f.id === value} data-on={i === at} onMouseMove={() => at !== i && setAt(i)} onClick={() => choose(f.id)}>
           <i style={{ background: me?.stamps[f.id] ? "var(--stamp)" : mood(f.id, world)[1] }} /><span>{STATES[f.id].name}</span><small>{f.city ?? STATES[f.id].hi}</small></li>)}
       </ul>
-      {!found.length && <p role="status">“{text}” naam ki koi state nahi mili. Sheher ka naam bhi likh sakte ho.</p>}
+      {!found.length && <p role="status">“{text}” naam ka koi rajya nahi mila. Sheher ka naam bhi likh sakte ho.</p>}
     </div>}
   </div>;
 }
