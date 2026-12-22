@@ -2,9 +2,11 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { api, sfx } from "@/lib/client";
 import { STAMPS, STATES } from "@/lib/data";
+import { stateArt } from "@/lib/stateArt";
 import { drawCard } from "@/lib/shareCard";
 import type { Card, PleaFile, Vote } from "@/lib/types";
 import { Stamp, Tally, useGame } from "./bits";
+import StateArt from "./StateArt";
 
 const label = (v: Vote) => v.kind === "card" ? "Upar se order hai" : STAMPS[v.yes ? "yes" : "no"][v.stamp];
 const who = (v: Vote) => v.kind === "card" ? "Sifarish card" : v.kind === "bot" ? "Bot judge" : v.from ? `${STATES[v.from].name} ka judge` : "Ek judge";
@@ -32,7 +34,7 @@ export default function FileView({ id }: { id: number }) {
 
   const votes = file.votes.filter(v => !v.voided), top = votes.at(-1), p = me?.player;
   return <div className="duty">
-    <div className="file"><div className="sheet"><h2>{STATES[file.state].name} mein sunwai</h2><p className="small">{file.question}</p><p className="plea">{file.body}</p>
+    <div className="file"><div className="sheet"><StateArt id={file.state} variant="file" /><h2>{STATES[file.state].name} mein sunwai</h2><p className="small">{file.question}</p><p className="plea">{file.body}</p>
       <Tally yes={file.yes} no={file.no} />
       <div className="pad" aria-live="polite">{top ? <><Stamp key={top.id} yes={top.yes} seed={top.id}>{label(top)}</Stamp><p className="said"><b>{who(top)}</b></p></> : <p className="said">File counter pe pahunch gayi. Judges aate hi stamp yahan dikhega, page band karke baad mein bhi aa sakte ho.</p>}</div>
       <div className="cards">
@@ -57,11 +59,11 @@ function Result({ file, busy, mummy }: { file: PleaFile; busy: boolean; mummy: (
     else { save(b); toast("Is browser mein direct share nahi hota, isliye card download kar diya."); }
   }
   const retry = !won && !file.retried && me?.player.mummy && Date.now() - Date.parse(file.decided_at!) < 864e5;
-  return <div className="result"><canvas ref={cv} role="img" aria-label={`${won ? "Approved" : "Deported"} card: ${st.name}`} /><div className="txt">
+  return <div className="result"><canvas ref={cv} width={1080} height={1350} role="img" aria-label={`${won ? "Approved" : "Deported"} card: ${st.name}. ${stateArt(file.state).alt}`} /><div className="txt">
     <h1>{won ? file.gold ? `Dushmani khatam. ${st.name} ne golden stamp diya` : `${st.name} ne andar bula liya` : `${st.name} se deport`}</h1>
     <p>{file.yes} haan, {file.no} naa.{file.bots > 0 && ` Inmein se ${file.bots} vote bot judges ke hain.`} {won && me && `Passport mein ${Object.keys(me.stamps).length} of 36 stamps.`}</p>
     {!won && <p>Agli baar kisi local cheez ka naam lo, jaise “{st.likes[((me?.lost[file.state] || 1) - 1) % st.likes.length]}”.</p>}
     {retry && <div className="acts"><button className="btn" disabled={busy} onClick={mummy}>Mummy ko bulao</button><p className="small">5 rejections cancel, sunwai phir se. Din mein ek baar.</p></div>}
     <div className="acts"><button className={retry ? "btn alt" : "btn"} onClick={share}>Card share karo</button><button className="btn alt" onClick={async () => save(await blob())}>Card download karo</button></div>
-    <button className="link" onClick={() => go("#")}>{won ? "Doosri state chuno" : "Map pe wapas jao"}</button></div></div>;
+    <button className="link" onClick={() => go(won ? "#" : `#state-${file.state}`)}>{won ? "Doosri state chuno" : "Phir se try karo"}</button></div></div>;
 }

@@ -12,7 +12,7 @@ Write a one-line plea to enter any state. Ten strangers approve you and you get 
 ![Supabase](https://img.shields.io/badge/Supabase-1e5a4d?logo=supabase)
 ![PostgreSQL](https://img.shields.io/badge/PostgreSQL-5a2ca0?logo=postgresql&logoColor=white)
 
-<img src="docs/images/map.png" alt="Home screen: a map of India coloured by how strict each state is, next to the daily rivalry and live news" width="860">
+<img src="docs/images/map.png" alt="Home screen: a plea travels across the map from Karnataka to Assam while the ticker and feed report it" width="860">
 
 </div>
 
@@ -61,11 +61,13 @@ The game is written in Hinglish. Nobody needs to sign up: an anonymous player is
 ## Features
 
 - **Real multiplayer judging.** One vote per player per plea, and nobody can vote on their own.
+- **A live scene for everyone.** A news ticker, the feed and the map tell each story together: a file flies between states, then gets stamped or sent home.
 - **A map that reacts.** A state is green, amber or red based on a week of real votes, once it has at least 20.
 - **Jugaad cards,** once a day each:
   - *Sifarish* adds an approval.
   - *Chai-paani* cancels the latest rejection.
   - *Mummy ko bulao* cancels five rejections and reopens the case after a deportation.
+- **Illustrated states and union territories.** All 36 appear in the passport, map previews, plea forms, files and shareable result cards.
 - **Golden stamps** for winning over a state that has deported you three times.
 - **A daily rivalry,** such as "Rasgulla kiska hai?", with live results.
 - **Two spice levels,** Medium and Extra Teekha.
@@ -87,7 +89,7 @@ flowchart LR
     subgraph Server["Next.js server"]
         API["API routes"]
         Rules["Word filter and<br/>plea scoring"]
-        Cache["World cache<br/>15 seconds"]
+        Cache["World cache<br/>8 seconds"]
     end
     subgraph Supabase["Supabase, Mumbai"]
         Auth["Anonymous auth"]
@@ -155,7 +157,7 @@ stateDiagram-v2
 | --- | --- | --- |
 | Game rules live in SQL functions | A vote, its count and the verdict happen in one transaction, so simultaneous votes can't break the score | Rule changes need a migration |
 | Polling, not websockets | Verdicts take minutes, so an 8-second check is enough and uses no live connections | Stamps appear a few seconds late |
-| One cached "world" response | The map, news and rivalry are the same for everyone, so visitors share one database read per server instance | Up to about 45 seconds old |
+| One cached "world" response | The map, news and rivalry are the same for everyone, so visitors share one database read per server instance | Up to about 20 seconds old |
 | Anonymous sign-in on first action | No login wall, and people who only look don't create accounts | Clearing browser data loses the passport |
 | Bot judges after an hour | Nobody waits forever while the player base is small | Some verdicts aren't fully human |
 | Votes deleted three days after a verdict | Keeps the database small; the totals stay on the plea | Old files don't show each stamp |
@@ -239,15 +241,17 @@ The rules that matter are database constraints, not just code:
 | Job | When | What it does |
 | --- | --- | --- |
 | `rajya-bots` | Every 5 minutes | Finishes pleas older than 1 hour |
+| `rajya-visitors` | Every 10 minutes | Forgets browsers that have left |
 | `rajya-cleanup` | 3:30 am IST | Deletes old individual votes |
 
 ## API
 
-Every route except `/api/world` needs `Authorization: Bearer <login token>`.
+Every route except `/api/world` and `/api/here` needs `Authorization: Bearer <login token>`.
 
 | Route | Method | Purpose |
 | --- | --- | --- |
-| `/api/world` | GET | Map moods, news and rivalry, cached |
+| `/api/world` | GET | Map moods, live events and rivalry, cached |
+| `/api/here` | POST | Online count, no login needed |
 | `/api/me` | GET | Player, stamps and recent files |
 | `/api/profile` | POST | Set home state |
 | `/api/plea` | POST | Submit a plea |
@@ -265,7 +269,7 @@ Errors come back as `{ "error": "message" }`, written so they can be shown to pl
 - **Tables are closed to browsers.** Row Level Security is on, there are no policies, and all access is revoked from the public roles.
 - **The secret key stays on the server.** `lib/server.ts` is marked `server-only`, so the build fails if browser code imports it.
 - **The player's identity comes from the verified token,** never from the request body.
-- **Applicants stay private.** Judges see only the home state and the plea.
+- **Applicants stay private.** Everyone else sees only the home state and the plea, and the public feed shows a plea's words only after its verdict.
 - **Input is checked on the server:** length, state, stamp, blocked words, links, phone numbers and handles.
 
 ## Run it locally
@@ -281,6 +285,7 @@ You need Node.js 20.9 or newer and a free [Supabase](https://supabase.com) proje
 2. **Create the database.** In the Supabase SQL Editor, run these in order:
    1. `supabase/001_initial_schema.sql`
    2. `supabase/002_app_and_schedule.sql`
+   3. `supabase/003_live_wire.sql`
 3. **Turn on anonymous sign-ins** under Authentication → Sign In / Providers.
 4. **Add your keys**
    ```bash
@@ -319,13 +324,15 @@ The timed jobs run inside Supabase, so the host needs no cron setup.
 
 ```
 app/            Pages, styles and API routes
-components/     Map, hearing, border duty, passport
+components/     Map, live wire, hearing, border duty, passport
 lib/
   data.ts       Every question, joke, stamp and blocked word
   score.ts      Word filter and bot scoring
   server.ts     Supabase access and login checks
   client.ts     Login, requests and sound
   shareCard.ts  Result card drawing
+  stateArt.ts   Illustration paths and Hinglish descriptions
+public/states/  Original state and union territory WebP illustrations
 supabase/       Database migrations, in order
 docs/images/    README screenshots
 offline/        Single-player prototype
@@ -350,6 +357,7 @@ offline/        Single-player prototype
 ## Credits
 
 - Map from [`@react-map/india`](https://www.npmjs.com/package/@react-map/india) by Shubham Singh, MIT licence
+- State and union territory illustrations generated for Rajya Pravesh with OpenAI ImageGen in a vintage Indian travel-poster and matchbox style
 - Fonts: Rozha One, Baloo 2 and Kalam, SIL Open Font License, via Fontsource
 - Inspired by [Let Me In](https://letmeinside.pages.dev/)
 

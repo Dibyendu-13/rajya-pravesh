@@ -1,6 +1,6 @@
 "use client";
 import { createContext, useContext, useEffect, useRef, type ReactNode } from "react";
-import { IDS, STATES } from "@/lib/data";
+import { STATES } from "@/lib/data";
 import type { Me, World } from "@/lib/types";
 
 export type Ctx = {
@@ -17,8 +17,6 @@ export function mood(id: string, world: World | null) {
   const rate = s && n >= 20 ? s.yes / n : STATES[id].open;
   return MOODS[rate >= .55 ? "open" : rate >= .47 ? "mixed" : "strict"];
 }
-const SORTED = [...IDS].sort((a, b) => STATES[a].name.localeCompare(STATES[b].name));
-export const StateOptions = () => <><option value="">List se chuno</option>{SORTED.map(i => <option key={i} value={i}>{STATES[i].name}</option>)}</>;
 
 export function Tally({ yes, no }: { yes: number; no: number }) {
   return <>{([["Haan", yes, "y", "✓"], ["Naa", no, "n", "✗"]] as const).map(([label, n, c, m]) =>

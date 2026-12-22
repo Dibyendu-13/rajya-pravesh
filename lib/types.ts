@@ -6,7 +6,9 @@ export type Vote = { id: number; kind: "player" | "bot" | "card"; yes: boolean; 
 export type PleaFile = Plea & { votes: Vote[] };
 export type Player = { home_state: string | null; tokens: number; duty: number; sifarish: boolean; chai: boolean; mummy: boolean; yes_given: number; no_given: number };
 export type Me = { player: Player; stamps: Record<string, { gold: boolean; at: string }>; lost: Record<string, number>; side: string | null; files: Plea[] };
+export type WireEvent = { id: number; kind: "filed" | "close" | "approved" | "deported"; state: string; from: string | null; yes: number; no: number; bots: number; body: string | null; at: string };
 export type World = {
+  events: WireEvent[];
   states: Record<string, { yes: number; no: number }>;
   news: { state: string; from: string | null; status: "approved" | "deported"; yes: number; no: number }[];
   rivalry: Record<string, number>; waiting: number;

@@ -1,20 +1,29 @@
 "use client";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { api, sfx } from "@/lib/client";
 import { IDS, STATES } from "@/lib/data";
 import { INDIA_MAP } from "@/lib/map";
 import { rivalry } from "@/lib/rivalry";
-import { MOODS, mood, StateOptions, useGame } from "./bits";
+import { MOODS, mood, useGame } from "./bits";
+import StatePicker from "./StatePicker";
+import StateArt from "./StateArt";
+import { Feed, MapLive } from "./Wire";
 
 // Places too small to tap get a round pin.
 const PINS: Record<string, [number, number]> = { ch: [211, 146], dl: [230, 206], ga: [148, 578], py: [312, 672], ld: [124, 704], dn: [128, 452], an: [650, 660], sk: [536, 260], tr: [618, 360] };
 
-export default function MapView() {
+// Better centres for states whose shape is lopsided.
+const NUDGE: Record<string, [number, number]> = { kl: [225, 700], wb: [520, 370], as: [640, 290], ap: [330, 575], mh: [205, 480], gj: [85, 375] };
+
+export default function MapView({ start }: { start: string }) {
   const { me, world } = useGame();
-  const [sel, setSel] = useState(""), [tip, setTip] = useState<{ id: string; x: number; y: number } | null>(null);
+  const [sel, setSel] = useState(start), [tip, setTip] = useState<{ id: string; x: number; y: number } | null>(null);
   const desk = useRef<HTMLElement>(null), box = useRef<HTMLDivElement>(null), war = rivalry();
+  const [centers, setCenters] = useState<Record<string, [number, number]>>({});
+  useEffect(() => { setCenters(Object.fromEntries([...box.current!.querySelectorAll<SVGPathElement>("path[data-s]")].map(p => { const b = p.getBBox(); return [p.dataset.s!, PINS[p.dataset.s!] ?? NUDGE[p.dataset.s!] ?? [b.x + b.width / 2, b.y + b.height / 2]]; }))); }, []);
   const order = sel ? [...IDS.filter(i => i !== sel), sel] : IDS;
   const cls = (i: string) => `st ${me?.stamps[i] ? "got" : ""} ${sel === i ? "on" : ""} ${i === war.a || i === war.b ? "war" : ""}`;
+  useEffect(() => { if (start && innerWidth <= 900) desk.current?.scrollIntoView(); }, [start]);
   function choose(i: string, jump: boolean) {
     setSel(i);
     if (jump && innerWidth <= 900) desk.current?.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
@@ -22,18 +31,19 @@ export default function MapView() {
   return <div className="home">
     <section>
       <div className="lead"><h1>Kaunsi state tumhe andar aane degi?</h1><p>State chuno, wajah likho. 10 log approve karein toh stamp, 10 reject karein toh deport.</p></div>
+      <div className="pick"><label htmlFor="stSel">State chuno</label><StatePicker id="stSel" value={sel} onChange={v => choose(v, true)} placeholder="Naam ya sheher likho" /></div>
       <div className="mapbox" ref={box}>
-        <svg viewBox={INDIA_MAP.viewBox} role="img" aria-label="India ka map. Keyboard se state chunne ke liye neeche wali list use karo."
+        <svg viewBox={INDIA_MAP.viewBox} role="img" aria-label="India ka map. Keyboard se state chunne ke liye upar wali list use karo."
           onClick={e => { const i = (e.target as SVGElement).dataset.s; if (i) choose(i, true); }}
           onMouseMove={e => { const i = (e.target as SVGElement).dataset.s, r = box.current!.getBoundingClientRect(); setTip(i ? { id: i, x: Math.min(r.width - 100, Math.max(100, e.clientX - r.left)), y: e.clientY - r.top } : null); }}
           onMouseLeave={() => setTip(null)}>
           {order.map(i => <path key={i} className={cls(i)} data-s={i} d={INDIA_MAP.paths[i]} style={{ fill: mood(i, world)[1] }} />)}
           {Object.entries(PINS).map(([i, [x, y]]) => <circle key={i} className={cls(i)} data-s={i} cx={x} cy={y} r="9" style={{ fill: mood(i, world)[1] }} />)}
+          <MapLive centers={centers} />
         </svg>
-        {tip && <div className="tip" style={{ left: tip.x, top: tip.y }}>{STATES[tip.id].name}: {me?.stamps[tip.id] ? "stamp mil gaya" : mood(tip.id, world)[0]}</div>}
+        {tip && <div className="tip" style={{ left: tip.x, top: tip.y }}><StateArt id={tip.id} variant="thumb" /><span><b>{STATES[tip.id].name}</b><br />{me?.stamps[tip.id] ? "stamp mil gaya" : mood(tip.id, world)[0]}</span></div>}
       </div>
       <div className="key">{Object.values(MOODS).map(([t, c]) => <span key={t} style={{ "--c": c } as React.CSSProperties}>{t}</span>)}<span style={{ "--c": "var(--stamp)" } as React.CSSProperties}>Tumhara stamp lag gaya</span></div>
-      <div className="pick"><label htmlFor="stSel">State chuno</label><select id="stSel" value={sel} onChange={e => choose(e.target.value, false)}><StateOptions /></select></div>
     </section>
     <section ref={desk}>{sel ? <PleaForm key={sel} id={sel} /> : <Notice />}</section>
   </div>;
@@ -52,6 +62,7 @@ function PleaForm({ id }: { id: string }) {
     catch (x) { setErr((x as Error).message); setBusy(false); refresh(); }
   }
   return <form className="file" onSubmit={submit}><div className="sheet">
+    <StateArt id={id} variant="plea" />
     <h2>{st.name}</h2><p className="hi">{st.hi}</p>
     {open ? <><p className="q">Tumhari ek file yahan pehle se chal rahi hai.</p><button type="button" className="btn" onClick={() => go(`#file-${open.id}`)}>File dekho</button></> : <>
       <p className="q"><label htmlFor="plea">{spice ? st.hot : st.q}</label></p>
@@ -80,8 +91,6 @@ function Notice() {
         <div className="row small"><span>{STATES[w.a].name}</span><span>{STATES[w.b].name}</span></div><p className="small">Tum {STATES[side].name} ke saath ho. Kul {all} vote. Kal nayi takraar.</p></>
         : <div className="vs">{[w.a, w.b].map(s => <button key={s} className="btn alt" disabled={busy} onClick={() => vote(s)}>{STATES[s].name}</button>)}</div>}
     </div>
-    <div className="sheet"><h3>Taaza khabar</h3>
-      {world?.news.length ? <ul className="news">{world.news.slice(0, 6).map((n, i) => <li key={i}>{STATES[n.state].name} ne {n.from ? `${STATES[n.from].name} wale` : "ek musafir"} ko {n.status === "approved" ? "andar bula liya" : "deport kar diya"}, {n.yes}-{n.no}.</li>)}</ul>
-        : <p>{world ? "Border shaant hai. Pehli file tum jama karo, khabar tumhari banegi." : "Khabar aa rahi hai…"}</p>}
+    <div className="sheet"><h3 className="live">Taaza khabar <small>live</small></h3><Feed />
     </div></div>;
 }
