@@ -44,7 +44,7 @@ export default function App() {
   return <Game.Provider value={ctx}><WireProvider world={world}>
     <header className="board">
       <button className="name" onClick={() => go("#")} aria-label="Rajya Pravesh, map pe jao"><span lang="hi">राज्य प्रवेश</span><b>Rajya Pravesh</b></button>
-      <nav aria-label="Main">{Tab({ to: "#", name: "map", children: "Map" })}{Tab({ to: "#duty", name: "duty", children: "Border duty" })}{Tab({ to: "#passport", name: "passport", children: <>Passport {Object.keys(me?.stamps ?? {}).length}/{IDS.length}</> })}</nav>
+      <nav aria-label="Main">{Tab({ to: "#", name: "map", children: "Map" })}{Tab({ to: "#duty", name: "duty", children: "Faisla karo" })}{Tab({ to: "#passport", name: "passport", children: <>Passport {Object.keys(me?.stamps ?? {}).length}/{IDS.length}</> })}</nav>
       <div className="prefs">
         <button aria-pressed={spice} onClick={() => { put("rp-spice", spice ? "0" : "1"); setSpice(!spice); toast(spice ? "Medium: thoda masala, kam aansu." : "Extra teekha: sawaal ab tez honge."); }}>{spice ? "🌶️🌶️ Extra teekha" : "🌶️ Medium"}</button>
         <button aria-label="Sound" aria-pressed={sound} onClick={() => { put("rp-sound", sound ? "0" : "1"); setSound(!sound); }}>{sound ? "🔊 On" : "🔇 Off"}</button>
@@ -61,7 +61,7 @@ export default function App() {
 function HomeDialog({ current, close, saved }: { current: string; close: () => void; saved: () => Promise<void> }) {
   const [v, setV] = useState(current), [err, setErr] = useState(""), [busy, setBusy] = useState(false);
   return <Dialog onClose={close}><form onSubmit={async e => { e.preventDefault(); setBusy(true); try { await api("profile", { home: v }); await saved(); } catch (x) { setErr((x as Error).message); setBusy(false); } }}>
-    <h2>Tumhara apna rajya kaunsa hai?</h2><p>Border duty pe tumhe pehle isi rajya ki files milengi.</p><label className="small" htmlFor="hs">Apna rajya</label>
+    <h2>Tumhara apna rajya kaunsa hai?</h2><p>Tumhe pehle isi rajya ki files milengi, kyunki yahan ka faisla local log karte hain.</p><label className="small" htmlFor="hs">Apna rajya</label>
     <StatePicker id="hs" value={v} onChange={setV} placeholder="Apna rajya chuno" />{err && <p className="err" role="alert">{err}</p>}
     <div className="acts" style={{ marginTop: 16 }}><button className="btn" disabled={busy || !v}>Pakka karo</button><button type="button" className="btn alt" onClick={close}>Abhi nahi</button></div></form></Dialog>;
 }

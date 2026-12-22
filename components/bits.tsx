@@ -18,9 +18,9 @@ export function mood(id: string, world: World | null) {
   return MOODS[rate >= .55 ? "open" : rate >= .47 ? "mixed" : "strict"];
 }
 
-export function Tally({ yes, no }: { yes: number; no: number }) {
+export function Tally({ yes, no, need }: { yes: number; no: number; need: number }) {
   return <>{([["Haan", yes, "y", "✓"], ["Naa", no, "n", "✗"]] as const).map(([label, n, c, m]) =>
-    <div className="tally" key={label} role="img" aria-label={`${label}: ${n} of 10`}><span>{label}</span>{Array.from({ length: 10 }, (_, i) => <i key={i} className={i < n ? c : ""}>{i < n ? m : ""}</i>)}</div>)}</>;
+    <div className="tally" key={label} style={{ "--need": need } as React.CSSProperties} role="img" aria-label={`${label}: ${n} of ${need}`}><span>{label}</span>{Array.from({ length: need }, (_, i) => <i key={i} className={i < n ? c : ""}>{i < n ? m : ""}</i>)}</div>)}</>;
 }
 export function Stamp({ yes, seed, children }: { yes: boolean; seed: number; children: ReactNode }) {
   return <div className={`stamp thud ${yes ? "" : "no"}`} style={{ "--r": `${(seed * 37 % 13) - 6}deg` } as React.CSSProperties}>{children}</div>;

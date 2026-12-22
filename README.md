@@ -4,7 +4,7 @@
 
 **Which Indian state will let you in?**
 
-Write a one-line plea to enter any state. Ten strangers approve you and you get a stamp.<br>Ten reject you and you get deported.
+Write a one-line plea to enter any state. Five strangers approve you and you get a stamp.<br>Five reject you and you get deported.
 
 ![Next.js](https://img.shields.io/badge/Next.js_16-171717?logo=nextdotjs&logoColor=white)
 ![React](https://img.shields.io/badge/React_19-1b2433?logo=react)
@@ -35,8 +35,8 @@ Write a one-line plea to enter any state. Ten strangers approve you and you get 
 
 1. **Pick a state** on the map. Each one asks its own question, like *"Silk Board pe phanse ho. Aakhri shabd?"* for Karnataka.
 2. **Write your plea** in up to 100 characters. This costs one token, and everyone gets three a day.
-3. **Wait for the verdict.** Other players stamp your file. The first side to reach 10 wins.
-4. **Do border duty** in the meantime. Stamp other people's files, and every five earn you another token.
+3. **Wait for the verdict.** Other players stamp your file. The first side to reach 5 wins.
+4. **Judge others** under *Faisla karo* in the meantime. Every five files earn you another token.
 5. **Fill your passport** with all 36 stamps, one for each state and union territory.
 
 The game is written in Hinglish. Nobody needs to sign up: an anonymous player is created on the first action.
@@ -46,14 +46,14 @@ The game is written in Hinglish. Nobody needs to sign up: an anonymous player is
 | Write your plea | Watch the hearing |
 | :---: | :---: |
 | <img src="docs/images/plea.png" alt="Karnataka's question with a handwritten-style answer" width="420"> | <img src="docs/images/hearing.png" alt="Approvals and rejections filling up as stamps arrive" width="420"> |
-| **Judge others on border duty** | **Collect stamps in your passport** |
+| **Judge others in Faisla karo** | **Collect stamps in your passport** |
 | <img src="docs/images/border-duty.png" alt="A plea to West Bengal with six stamps to choose from" width="420"> | <img src="docs/images/passport.png" alt="Passport grid with collected state stamps and titles" width="420"> |
 | **Get approved** | **Or share your deportation** |
 | <img src="docs/images/approved.png" alt="Result screen after Karnataka approves" width="420"> | <img src="docs/images/deported-card.png" alt="Shareable card with a red DEPORTED stamp" width="260"> |
 
 <div align="center">
 <img src="docs/images/mobile-map.png" alt="Map on a phone" width="240">&nbsp;&nbsp;
-<img src="docs/images/mobile-duty.png" alt="Border duty on a phone" width="240">
+<img src="docs/images/mobile-duty.png" alt="Judging a file on a phone" width="240">
 </div>
 
 *Screenshots show the real app running with test data.*
@@ -66,14 +66,15 @@ The game is written in Hinglish. Nobody needs to sign up: an anonymous player is
 - **Jugaad cards,** once a day each:
   - *Sifarish* adds an approval.
   - *Chai-paani* cancels the latest rejection.
-  - *Mummy ko bulao* cancels five rejections and reopens the case after a deportation.
+  - *Mummy ko bulao* cancels three rejections and reopens the case after a deportation.
 - **Illustrated states and union territories.** All 36 appear in the passport, map previews, plea forms, files and shareable result cards.
 - **Golden stamps** for winning over a state that has deported you three times.
 - **A daily rivalry,** such as "Rasgulla kiska hai?", with live results.
 - **Two spice levels,** Medium and Extra Teekha.
 - **Shareable result cards,** drawn in the browser at 1080 × 1350.
+- **Fair play.** Nobody can approve themselves from the same internet connection, and one connection gets at most two votes per plea.
 - **Honest bot judges.** They finish files that wait over an hour, and their votes are always labelled.
-- **Moderation.** A word filter runs on the server, and three reports take a plea down.
+- **Moderation.** A word filter runs on the server, and three reports from different connections take a plea down.
 - **Accessible.** Keyboard shortcuts, screen-reader labels and reduced-motion support.
 
 ## System design
@@ -124,7 +125,7 @@ sequenceDiagram
     S->>D: rp_submit
     D->>D: Take one token, open file
     D-->>A: File number
-    loop Until one side has 10
+    loop Until one side has 5
         J->>S: Stamp a file
         S->>D: rp_vote
         D->>D: Lock file, save vote, update count
@@ -142,9 +143,9 @@ sequenceDiagram
 ```mermaid
 stateDiagram-v2
     [*] --> Pending: submitted
-    Pending --> Approved: 10 approvals
-    Pending --> Deported: 10 rejections
-    Pending --> Removed: 3 reports
+    Pending --> Approved: 5 approvals
+    Pending --> Deported: 5 rejections
+    Pending --> Removed: 3 reports from different connections
     Deported --> Pending: Mummy card, once
     Approved --> [*]
     Deported --> [*]
@@ -270,6 +271,8 @@ Errors come back as `{ "error": "message" }`, written so they can be shown to pl
 - **The secret key stays on the server.** `lib/server.ts` is marked `server-only`, so the build fails if browser code imports it.
 - **The player's identity comes from the verified token,** never from the request body.
 - **Applicants stay private.** Everyone else sees only the home state and the plea, and the public feed shows a plea's words only after its verdict.
+- **Limits per connection:** 15 pleas a day, 2 votes per plea, and none on a plea sent from the same connection. The server stores a keyed hash, never the address, and deletes it after about 2 days.
+- **Captcha for new players,** through Cloudflare Turnstile, once its key is set.
 - **Input is checked on the server:** length, state, stamp, blocked words, links, phone numbers and handles.
 
 ## Run it locally
@@ -286,6 +289,7 @@ You need Node.js 20.9 or newer and a free [Supabase](https://supabase.com) proje
    1. `supabase/001_initial_schema.sql`
    2. `supabase/002_app_and_schedule.sql`
    3. `supabase/003_live_wire.sql`
+   4. `supabase/004_fair_play.sql`
 3. **Turn on anonymous sign-ins** under Authentication → Sign In / Providers.
 4. **Add your keys**
    ```bash
@@ -298,6 +302,7 @@ You need Node.js 20.9 or newer and a free [Supabase](https://supabase.com) proje
    | `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | Starts with `sb_publishable_` |
    | `SUPABASE_SECRET_KEY` | Starts with `sb_secret_`. Server only |
    | `NEXT_PUBLIC_SITE_URL` | `http://localhost:3000` |
+   | `NEXT_PUBLIC_TURNSTILE_SITE_KEY` | Optional. Turns the captcha on |
 
 5. **Start**
    ```bash
@@ -305,7 +310,9 @@ You need Node.js 20.9 or newer and a free [Supabase](https://supabase.com) proje
    ```
    Open [localhost:3000](http://localhost:3000).
 
-To test voting alone, open the game in a private window as a second player.
+To test voting alone, open the game in a private window as a second player. The connection limits are off on your own computer.
+
+**To change how many votes decide a plea,** edit the number in `rp_need()` in the SQL Editor. The app follows it.
 
 **Offline version:** open `offline/index.html` for the original single-player prototype. It needs no setup.
 
@@ -314,9 +321,11 @@ To test voting alone, open the game in a private window as a second player.
 The app runs on any host that supports Next.js, such as Vercel or Netlify.
 
 1. Import the repository.
-2. Add the four environment variables, with `NEXT_PUBLIC_SITE_URL` set to your live address.
+2. Add the three Supabase variables. On Netlify, the live address is picked up automatically; on other hosts, also set `NEXT_PUBLIC_SITE_URL`.
 3. Choose a server region close to your Supabase region.
-4. Before promoting the game, turn on captcha for sign-ins in Supabase and add it to the app.
+4. Before promoting the game, turn on the captcha: create a free Cloudflare Turnstile widget, put its secret key in Supabase under Authentication → Attack Protection, and its site key in `NEXT_PUBLIC_TURNSTILE_SITE_KEY`.
+
+The connection limits read the visitor's address from Netlify or Vercel. On another host, adjust `connection()` in `lib/server.ts`.
 
 The timed jobs run inside Supabase, so the host needs no cron setup.
 
@@ -324,7 +333,7 @@ The timed jobs run inside Supabase, so the host needs no cron setup.
 
 ```
 app/            Pages, styles and API routes
-components/     Map, live wire, hearing, border duty, passport
+components/     Map, live wire, hearing, judging, passport
 lib/
   data.ts       Every question, joke, stamp and blocked word
   score.ts      Word filter and bot scoring
@@ -343,12 +352,11 @@ offline/        Single-player prototype
 ## Known limits and roadmap
 
 - The word filter is a basic list. A larger launch needs stronger moderation.
-- Without captcha, one person can create several anonymous players.
+- Friends on the same Wi-Fi can't judge each other, and someone switching between several networks can still get past the limits.
 - It hasn't been load tested yet.
 
 **Next**
 
-- [ ] Captcha on sign-in
 - [ ] Google login to keep a passport across devices
 - [ ] Moderator screen for reported pleas
 - [ ] Weekly leaderboards: friendliest and strictest states

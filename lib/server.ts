@@ -1,4 +1,5 @@
 import "server-only";
+import { createHmac } from "node:crypto";
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 
 let client: SupabaseClient | undefined;
@@ -12,7 +13,7 @@ export class Refused extends Error { constructor(message: string, readonly statu
 
 // What the player reads when the database refuses an action.
 const REASONS: Record<string, string> = {
-  no_tokens: "Token khatam. 5 files pe border duty karo, ek token milega.",
+  no_tokens: "Token khatam. 5 logon ka faisla karo, ek token milega.",
   already_open: "Is rajya mein tumhari ek file pehle se chal rahi hai.",
   no_home_state: "Pehle apna rajya chuno.",
   closed: "Is file ka faisla ho chuka hai.",
@@ -20,6 +21,9 @@ const REASONS: Record<string, string> = {
   already_voted: "Is file pe tum stamp laga chuke ho.",
   card_used: "Yeh card aaj use ho chuka hai.",
   no_rejections: "Abhi koi rejection hai hi nahi.",
+  net_daily: "Is internet se aaj 15 files jama ho chuki hain. Kal phir aana.",
+  same_net: "Yeh file tumhare hi internet se aayi hai. Iska faisla koi aur karega.",
+  net_votes: "Is file pe tumhare internet se 2 stamp lag chuke hain.",
   not_found: "Yeh file nahi mili."
 };
 
@@ -39,6 +43,24 @@ export async function playerId(req: Request): Promise<string> {
   const { data, error } = await admin().auth.getClaims(token);
   if (error || !data?.claims?.sub || data.claims.role !== "authenticated") throw new Refused("Session expire ho gaya. Page refresh karo.", 401);
   return data.claims.sub;
+}
+
+/**
+ * A keyed hash of the player's internet connection, for the fair-play limits. The address itself is never stored.
+ * Null on your own computer, so you can test with a private window.
+ */
+export function connection(req: Request): string | null {
+  if (process.env.NODE_ENV !== "production") return null;
+  // Set by the host, so visitors can't fake it: Vercel first, then Netlify.
+  const ip = (process.env.VERCEL ? req.headers.get("x-real-ip") : req.headers.get("x-nf-client-connection-ip"))?.trim().toLowerCase();
+  if (!ip) return null;
+  let net = ip.replace(/^::ffff:(?=\d+\.)/, "");
+  if (net.includes(":")) { // One home or phone gets a whole IPv6 block, so compare its first half.
+    const [a, b = ""] = net.split("::"), left = a.split(":").filter(Boolean), right = b.split(":").filter(Boolean);
+    const all = net.includes("::") ? [...left, ...Array(Math.max(0, 8 - left.length - right.length)).fill("0"), ...right] : left;
+    net = all.slice(0, 4).map(x => x.replace(/^0+(?=.)/, "")).join(":");
+  }
+  return createHmac("sha256", process.env.SUPABASE_SECRET_KEY!).update("rajya-net:" + net).digest("hex").slice(0, 32);
 }
 
 export async function readBody(req: Request): Promise<Record<string, unknown>> {

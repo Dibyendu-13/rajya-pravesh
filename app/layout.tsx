@@ -1,7 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import "./globals.css";
 import "./live.css";
-const title = "Rajya Pravesh: kaunse rajya mein jaaoge?", description = "Kisi bhi rajya mein ghusne ki wajah likho. 10 log approve karein toh andar, 10 reject karein toh deport.";
+const title = "Rajya Pravesh: kaunse rajya mein jaaoge?", description = "Kisi bhi rajya mein ghusne ki wajah likho. Log haan bolein toh andar, naa bolein toh deport.";
 // Netlify provides the live address as URL during the build.
 const site = (process.env.NETLIFY && process.env.URL) || process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000";
 export const metadata: Metadata = { metadataBase: new URL(site), title, description, openGraph: { title, description, type: "website" }, twitter: { card: "summary_large_image" } };

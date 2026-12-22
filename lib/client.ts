@@ -1,3 +1,4 @@
+import { captcha } from "./captcha";
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 
 let sb: SupabaseClient | undefined, joining: Promise<string> | undefined;
@@ -9,7 +10,7 @@ export async function hasSession() { return !!(await auth().getSession()).data.s
 async function token(): Promise<string> {
   const { data } = await auth().getSession();
   if (data.session) return data.session.access_token;
-  return joining ??= auth().signInAnonymously().then(({ data, error }) => {
+  return joining ??= captcha().then(captchaToken => auth().signInAnonymously(captchaToken ? { options: { captchaToken } } : undefined)).then(({ data, error }) => {
     if (error || !data.session) throw new Error(error?.status === 429 ? "Counter pe bahut bheed hai. Thodi der mein aana." : "Office mein entry nahi mili. Internet check karke phir try karo.");
     return data.session.access_token;
   }).finally(() => { joining = undefined; });

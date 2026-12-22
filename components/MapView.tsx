@@ -16,7 +16,7 @@ const PINS: Record<string, [number, number]> = { ch: [211, 146], dl: [230, 206],
 const NUDGE: Record<string, [number, number]> = { kl: [225, 700], wb: [520, 370], as: [640, 290], ap: [330, 575], mh: [205, 480], gj: [85, 375] };
 
 export default function MapView({ start }: { start: string }) {
-  const { me, world } = useGame();
+  const { me, world } = useGame(), need = world?.need ?? 5;
   const [sel, setSel] = useState(start), [tip, setTip] = useState<{ id: string; x: number; y: number } | null>(null);
   const desk = useRef<HTMLElement>(null), box = useRef<HTMLDivElement>(null), war = rivalry();
   const [pointed, setPointed] = useState("");
@@ -36,7 +36,7 @@ export default function MapView({ start }: { start: string }) {
   }
   return <div className="home">
     <section className="headside">
-      <div className="lead"><h1>Kaunse rajya mein jaaoge?</h1><p>Rajya chuno, wajah likho. 10 log approve karein toh stamp, 10 reject karein toh deport.</p></div>
+      <div className="lead"><h1>Kaunse rajya mein jaaoge?</h1><p>Rajya chuno, wajah likho. {need} log haan bolein toh stamp, {need} naa bolein toh deport.</p></div>
     </section>
     <div className="pick"><label htmlFor="stSel" className="sr-only">Rajya chuno</label><StatePicker id="stSel" value={sel} onChange={v => choose(v, true)} onPoint={setPointed} placeholder="Apna rajya chuno" /></div>
     <section className="mapside">
@@ -89,7 +89,7 @@ function PleaForm({ id }: { id: string }) {
       {lost >= 3 && !me?.stamps[id] && <p className="small"><b>Dushmani chal rahi hai.</b> Ab approve hue toh golden stamp milega.</p>}
       {err && <p className="err" role="alert">{err}</p>}
       <div className="row"><button className="btn" disabled={busy || !tokens}>{busy ? "Jama ho rahi hai…" : "File jama karo"}</button><span className="small">Aaj ke token: {tokens}</span></div>
-      {!tokens && <><p className="small">Token khatam. 5 files pe border duty karo, ek token milega.</p><button type="button" className="link" onClick={() => go("#duty")}>Border duty pe jao</button></>}
+      {!tokens && <><p className="small">Token khatam. 5 logon ka faisla karo, ek token milega.</p><button type="button" className="link" onClick={() => go("#duty")}>Faisla karne jao</button></>}
     </>}
   </div></form>;
 }

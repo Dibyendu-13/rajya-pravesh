@@ -1,6 +1,6 @@
 import { isState, STATES } from "@/lib/data";
 import { blocked, norm, score } from "@/lib/score";
-import { fileId, playerId, readBody, Refused, route, rpc } from "@/lib/server";
+import { connection, fileId, playerId, readBody, Refused, route, rpc } from "@/lib/server";
 import type { Me, Plea, PleaFile } from "@/lib/types";
 
 export const GET = route(async req => {
@@ -19,6 +19,6 @@ export const POST = route(async req => {
   if (bad) throw new Refused(bad);
   const me = await rpc<Me>("rp_me", { p });
   const repeated = me.files.some(f => norm(f.body) === norm(text));
-  const made = await rpc<Plea>("rp_submit", { p, p_state: state, p_question: hot === true ? STATES[state].hot : STATES[state].q, p_body: text, p_score: score(text, state, repeated) });
+  const made = await rpc<Plea>("rp_submit", { p, p_state: state, p_question: hot === true ? STATES[state].hot : STATES[state].q, p_body: text, p_score: score(text, state, repeated), p_net: connection(req) });
   return { id: made.id };
 });

@@ -40,12 +40,12 @@ export default function FileView({ id }: { id: number }) {
   const votes = file.votes.filter(v => !v.voided), top = votes.at(-1), p = me?.player;
   return <div className="duty"><Back note="File chalti rahegi. Faisla aate hi bata denge." />
     <div className="file"><div className="sheet"><StateArt id={file.state} variant="file" /><h2>{STATES[file.state].name} mein sunwai</h2><p className="small">{file.question}</p><p className="plea">{file.body}</p>
-      <Tally yes={file.yes} no={file.no} />
+      <Tally yes={file.yes} no={file.no} need={file.need} />
       <div className="pad" aria-live="polite">{top ? <><Stamp key={top.id} yes={top.yes} seed={top.id}>{label(top)}</Stamp><p className="said"><b>{who(top)}</b></p></> : <p className="said">File counter pe pahunch gayi. Judges aate hi stamp yahan dikhega, page band karke baad mein bhi aa sakte ho.</p>}</div>
       <div className="cards">
         <button className="btn alt" disabled={busy || !p?.sifarish} onClick={() => card("sifarish")}>Sifarish<small>{p?.sifarish ? "Ek approval free" : "Aaj use ho gayi"}</small></button>
         <button className="btn alt" disabled={busy || !p?.chai || !file.no} onClick={() => card("chai")}>Chai-paani<small>{p?.chai ? "Ek rejection hatao" : "Aaj use ho gayi"}</small></button></div>
-      <div className="row"><button className="btn" onClick={() => go("#duty")}>Tab tak border duty karo</button><span className="small">1 ghante mein faisla na ho toh bot judges poora karenge.</span></div></div>
+      <div className="row"><button className="btn" onClick={() => go("#duty")}>Tab tak doosron ka faisla karo</button><span className="small">1 ghante mein faisla na ho toh bot judges poora karenge.</span></div></div>
       {votes.length > 0 && <Log votes={votes} />}
     </div></div>;
 }
@@ -68,7 +68,7 @@ function Result({ file, busy, mummy }: { file: PleaFile; busy: boolean; mummy: (
     <h1>{won ? file.gold ? `Dushmani khatam. ${st.name} ne golden stamp diya` : `${st.name} ne andar bula liya` : `${st.name} se deport`}</h1>
     <p>{file.yes} haan, {file.no} naa.{file.bots > 0 && ` Inmein se ${file.bots} vote bot judges ke hain.`} {won && me && `Passport mein ${Object.keys(me.stamps).length} of 36 stamps.`}</p>
     {!won && <p>Agli baar kisi local cheez ka naam lo, jaise “{st.likes[((me?.lost[file.state] || 1) - 1) % st.likes.length]}”.</p>}
-    {retry && <div className="acts"><button className="btn" disabled={busy} onClick={mummy}>Mummy ko bulao</button><p className="small">5 rejections cancel, sunwai phir se. Din mein ek baar.</p></div>}
+    {retry && <div className="acts"><button className="btn" disabled={busy} onClick={mummy}>Mummy ko bulao</button><p className="small">{Math.ceil(file.need / 2)} rejections cancel, sunwai phir se. Din mein ek baar.</p></div>}
     <div className="acts"><button className={retry ? "btn alt" : "btn"} onClick={share}>Card share karo</button><button className="btn alt" onClick={async () => save(await blob())}>Card download karo</button></div>
     <button className="link" onClick={() => go(won ? "#" : `#state-${file.state}`)}>{won ? "Doosra rajya chuno" : "Phir se try karo"}</button></div></div>;
 }
