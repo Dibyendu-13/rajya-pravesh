@@ -19,13 +19,15 @@ export default function MapView({ start }: { start: string }) {
   const { me, world } = useGame();
   const [sel, setSel] = useState(start), [tip, setTip] = useState<{ id: string; x: number; y: number } | null>(null);
   const desk = useRef<HTMLElement>(null), box = useRef<HTMLDivElement>(null), war = rivalry();
+  const [pointed, setPointed] = useState("");
   const [centers, setCenters] = useState<Record<string, [number, number]>>({});
   useEffect(() => { setCenters(Object.fromEntries([...box.current!.querySelectorAll<SVGPathElement>("path[data-s]")].map(p => { const b = p.getBBox(); return [p.dataset.s!, PINS[p.dataset.s!] ?? NUDGE[p.dataset.s!] ?? [b.x + b.width / 2, b.y + b.height / 2]]; }))); }, []);
   // The raised tiles: the chosen state, and the one under the pointer on top.
-  const raised = [...new Set([sel, tip?.id ?? ""])].filter(Boolean);
+  const raised = [...new Set([sel, pointed, tip?.id ?? ""])].filter(Boolean);
   // The preview waits a moment, so sweeping across the map doesn't flicker through every state.
   const [seen, setSeen] = useState("");
-  useEffect(() => { if (!tip) return; const t = setTimeout(() => setSeen(tip.id), 90); return () => clearTimeout(t); }, [tip?.id]); // eslint-disable-line react-hooks/exhaustive-deps
+  const look = tip?.id || pointed;
+  useEffect(() => { if (!look) return; const t = setTimeout(() => setSeen(look), 90); return () => clearTimeout(t); }, [look]); // eslint-disable-line react-hooks/exhaustive-deps
   const cls = (i: string) => `st ${me?.stamps[i] ? "got" : ""} ${i === war.a || i === war.b ? "war" : ""}`;
   useEffect(() => { if (start && innerWidth <= 900) desk.current?.scrollIntoView(); }, [start]);
   function choose(i: string, jump: boolean) {
@@ -35,8 +37,8 @@ export default function MapView({ start }: { start: string }) {
   return <div className="home">
     <section className="headside">
       <div className="lead"><h1>Kaunse rajya mein jaaoge?</h1><p>Rajya chuno, wajah likho. 10 log approve karein toh stamp, 10 reject karein toh deport.</p></div>
-      <div className="pick"><label htmlFor="stSel" className="sr-only">Rajya chuno</label><StatePicker id="stSel" value={sel} onChange={v => choose(v, true)} placeholder="Apna rajya chuno" /></div>
     </section>
+    <div className="pick"><label htmlFor="stSel" className="sr-only">Rajya chuno</label><StatePicker id="stSel" value={sel} onChange={v => choose(v, true)} onPoint={setPointed} placeholder="Apna rajya chuno" /></div>
     <section className="mapside">
       <div className="mapbox" ref={box}>
         <svg viewBox={INDIA_MAP.viewBox} role="img" aria-label="India ka map. Keyboard se rajya chunne ke liye upar wali list use karo."
